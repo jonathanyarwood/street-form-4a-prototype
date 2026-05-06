@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Form 4A flow prototype - Street</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css" />
+<script src="https://unpkg.com/vue@3.4.27/dist/vue.global.prod.js"></script>
+<style>
+  :root {
+    --primary-darkest: #1A4345; --primary-dark: #027174; --primary: #027174; --primary-light: #81C6C8; --primary-lightest: #E6F4F4;
+    --secondary: #351E56; --secondary-lightest: #F3F2FA;
+    --success: #34AA44; --success-lightest: #EAF6EC;
+    --danger: #E6492D; --danger-lightest: #FDECE9;
+    --warning: #FFA726; --warning-lightest: #FEF7E9;
+    --info: #1665D8; --info-lightest: #E7EFFB;
+    --black: #242326; --grey-50: #F9FAFB; --grey-100: #F9F9FC; --grey-200: #F3F3F7; --grey-300: #E4E4EB; --grey-400: #D1D0D9; --grey-500: #B0AFB8; --grey-600: #8F8F8F; --grey-700: #5C5C66; --grey-800: #3B3B3F;
+    --form-page-width: 720px; --form-page-padding: 36px;
+    --note-bg: #efefef; --note-fg: #444; --form-border: #111;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 14px; line-height: 1.65; background: var(--grey-50); color: var(--black); -webkit-font-smoothing: antialiased; }
+
+  /* Top bar */
+  .topbar { height: 56px; background: #fff; border-bottom: 1px solid var(--grey-300); display: flex; align-items: center; padding: 0 20px; gap: 16px; position: sticky; top: 0; z-index: 10; }
+  .brand { font-weight: 700; color: var(--primary-dark); letter-spacing: -0.01em; font-size: 18px; }
+  .brand .dot { color: var(--primary-light); }
+  .topbar .breadcrumb { font-size: 13px; color: var(--grey-700); flex: 1; }
+  .topbar .breadcrumb a { color: var(--primary-dark); text-decoration: none; cursor: pointer; }
+  .topbar .breadcrumb a:hover { text-decoration: underline; }
+  .topbar .breadcrumb .sep { margin: 0 6px; color: var(--grey-500); }
+  .topbar .user-pill { background: var(--grey-200); color: var(--grey-700); border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 500; }
+  .scenario-toggle { display: flex; gap: 4px; padding: 4px; background: var(--grey-100); border-radius: 999px; font-size: 11px; border: 1px solid var(--grey-300); }
+  .scenario-toggle button { background: none; border: none; padding: 4px 10px; border-radius: 999px; color: var(--grey-700); cursor: pointer; font-weight: 500; font-size: 11px; }
+  .scenario-toggle button.active { background: var(--primary-dark); color: #fff; }
+
+  .container-fluid { padding: 24px; max-width: 1400px; margin: 0 auto; }
+  .page-title-row { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .page-title-row h1 { font-size: 22px; font-weight: 600; margin: 0; }
+  .page-sub { color: var(--grey-700); font-size: 13px; margin-bottom: 20px; }
+  .pill { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 500; }
+  .pill-info { background: var(--info-lightest); color: var(--info); }
+  .pill-warning { background: var(--warning-lightest); color: #6f4400; }
+  .pill-success { background: var(--success-lightest); color: #1c6f2a; }
+  .pill-muted { background: var(--grey-200); color: var(--grey-700); }
+  .pill-primary { background: var(--primary-lightest); color: var(--primary-dark); }
+
+  .grid-8-4 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start; }
+
+  .card { background: #fff; border: 1px solid var(--grey-300); border-radius: 0.5rem; margin-bottom: 16px; overflow: hidden; }
+  .card.highlighted { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-lightest); }
+  .card-head { padding: 12px 16px; border-bottom: 1px solid var(--grey-300); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .card-head .title { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+  .card-head .title i { font-size: 16px; }
+  .card-head .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .card-body { padding: 14px 16px; }
+  .card-empty { color: var(--grey-600); font-size: 13px; font-style: italic; padding: 12px 0; }
+
+  .doc-row { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--grey-300); border-radius: 4px; margin-bottom: 12px; overflow: hidden; }
+  .doc-row > div { padding: 10px 14px; font-size: 13px; }
+  .doc-row > div + div { border-left: 1px solid var(--grey-300); }
+  .doc-row .l { font-size: 11px; color: var(--grey-700); margin-bottom: 2px; }
+  .doc-row a { color: var(--primary-dark); text-decoration: none; font-weight: 500; }
+  .doc-row a:hover { text-decoration: underline; }
+
+  .signed-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--success-lightest); border: 1px solid #b8e2bf; border-radius: 4px; font-size: 13px; margin-bottom: 12px; }
+  .signed-bar .icon { width: 28px; height: 28px; border-radius: 999px; background: var(--success); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .signed-bar .meta { color: var(--grey-700); font-size: 12px; }
+
+  .awaiting-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--info-lightest); border: 1px solid #c5d6f3; border-radius: 4px; font-size: 13px; margin-bottom: 12px; }
+  .awaiting-bar .icon { width: 28px; height: 28px; border-radius: 999px; background: var(--info); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(22,101,216,0.5); } 50% { box-shadow: 0 0 0 6px rgba(22,101,216,0); } }
+  .awaiting-bar .meta { color: var(--grey-700); font-size: 12px; }
+
+  .served-row { display: grid; grid-template-columns: 1fr 1fr 1fr; border: 1px solid var(--grey-300); border-radius: 4px; overflow: hidden; }
+  .served-row > div { padding: 10px 14px; font-size: 13px; }
+  .served-row > div + div { border-left: 1px solid var(--grey-300); }
+  .served-row .l { font-size: 11px; color: var(--grey-700); margin-bottom: 2px; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 6px 14px; font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1.5; border-radius: 3px; border: 1px solid transparent; cursor: pointer; transition: background 0.12s, border-color 0.12s; user-select: none; background: none; color: var(--black); gap: 6px; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-darkest); border-color: var(--primary-darkest); }
+  .btn-outline-dark { border: 1px solid var(--grey-400); color: var(--black); background: #fff; }
+  .btn-outline-dark:hover:not(:disabled) { background: var(--grey-200); }
+  .btn-outline-primary { border: 1px solid var(--primary); color: var(--primary); background: #fff; }
+  .btn-outline-primary:hover:not(:disabled) { background: var(--primary-lightest); }
+  .btn-outline-danger { border: 1px solid var(--danger); color: var(--danger); background: #fff; }
+  .btn-outline-danger:hover:not(:disabled) { background: var(--danger-lightest); }
+  .btn-link { color: var(--primary-dark); background: none; border: none; padding: 0; text-decoration: underline; font-weight: 500; cursor: pointer; }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+  .btn .label-tag { font-size: 10px; opacity: 0.85; font-weight: 400; margin-left: 6px; padding: 1px 6px; background: rgba(255,255,255,0.18); border-radius: 999px; }
+
+  .side-card { background: #fff; border: 1px solid var(--grey-300); border-radius: 0.5rem; margin-bottom: 16px; }
+  .side-card-head { padding: 10px 14px; border-bottom: 1px solid var(--grey-300); font-weight: 600; font-size: 13px; }
+  .side-card-body { padding: 12px 14px; font-size: 13px; }
+  .data-row { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin-bottom: 6px; font-size: 12px; }
+  .data-row .l { color: var(--grey-700); font-weight: 500; }
+  .data-row .v { color: var(--black); }
+
+  /* Two-pane layout for the generator */
+  .layout { display: grid; grid-template-columns: 480px 1fr; height: calc(100vh - 56px); }
+  .form-pane { background: #fff; border-right: 1px solid var(--grey-300); overflow-y: auto; height: 100%; }
+  .form-pane-inner { padding: 20px 24px 80px; }
+  .preview-pane { overflow-y: auto; height: 100%; background: var(--grey-200); padding: 24px; }
+  .page-header { padding: 18px 24px 14px; border-bottom: 1px solid var(--grey-300); background: #fff; position: sticky; top: 0; z-index: 5; }
+  .page-header h1 { margin: 0 0 2px; font-size: 20px; font-weight: 600; line-height: 1.3; }
+  .page-header .sub { color: var(--grey-700); font-size: 13px; margin-bottom: 12px; }
+  .page-header .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .section { background: #fff; border: 1px solid var(--grey-300); border-radius: 0.5rem; margin-bottom: 16px; overflow: hidden; }
+  .section-head { padding: 12px 16px; background: var(--grey-100); border-bottom: 1px solid var(--grey-300); font-weight: 600; font-size: 14px; }
+  .section-body { padding: 14px 16px; }
+  .section-subhead { font-weight: 600; font-size: 13px; margin: 14px 0 6px; color: var(--grey-800); }
+  .section-subhead:first-child { margin-top: 0; }
+
+  .field { display: block; margin-bottom: 10px; }
+  .field-label { display: block; font-size: 13px; font-weight: 500; color: var(--black); margin-bottom: 4px; }
+  .field-hint { font-size: 12px; color: var(--grey-600); margin-top: 4px; }
+  input.form-control, select.form-control, textarea.form-control, .form-control { display: block; width: 100%; padding: 6px 10px; font-size: 14px; line-height: 1.5; color: var(--black); background: #fff; border: 1px solid var(--grey-400); border-radius: 3px; font-family: inherit; transition: border-color 0.15s; }
+  input.form-control:focus, select.form-control:focus, textarea.form-control:focus, .form-control:focus { outline: none; border-color: var(--primary); box-shadow: none; }
+  input.form-control::placeholder, textarea.form-control::placeholder { color: var(--grey-500); font-weight: 300; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row-narrow { width: 50%; }
+
+  .alert { padding: 12px 14px; border-radius: 3px; margin-bottom: 14px; font-size: 13px; }
+  .alert-warning { background: var(--warning-lightest); color: #6f4400; }
+  .alert-info { background: var(--info-lightest); color: #14438c; }
+  .alert-success { background: var(--success-lightest); color: #1c6f2a; }
+  .alert .alert-title { font-weight: 600; margin-bottom: 4px; display: block; }
+  .alert ul { margin: 4px 0 0 16px; padding: 0; }
+
+  .charges-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px 8px; align-items: center; font-size: 13px; }
+  .charges-grid .head { font-weight: 600; font-size: 12px; color: var(--grey-700); border-bottom: 1px solid var(--grey-300); padding-bottom: 4px; }
+  .charges-grid input.form-control { padding: 5px 8px; font-size: 13px; }
+
+  .demo-banner { background: var(--secondary-lightest); border: 1px dashed var(--secondary); color: var(--secondary); padding: 10px 14px; font-size: 12px; border-radius: 3px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .demo-banner .body { flex: 1; min-width: 200px; }
+  .demo-banner button { background: var(--secondary); color: #fff; border: none; padding: 4px 10px; border-radius: 3px; font-size: 11px; font-weight: 500; cursor: pointer; }
+  .demo-banner button:hover { background: #251040; }
+
+  /* Modal overlay */
+  .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .modal { background: #fff; width: 100%; max-width: 640px; border-radius: 0.5rem; overflow: hidden; max-height: 90vh; display: flex; flex-direction: column; }
+  .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--grey-300); display: flex; justify-content: space-between; align-items: center; }
+  .modal-head h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  .modal-head .close { background: none; border: none; font-size: 18px; color: var(--grey-700); cursor: pointer; }
+  .modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+  .modal-foot { padding: 14px 20px; border-top: 1px solid var(--grey-300); background: var(--grey-50); display: flex; justify-content: flex-end; gap: 8px; }
+  .recipient-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--grey-200); color: var(--grey-800); border-radius: 999px; padding: 4px 10px; font-size: 12px; margin-right: 6px; margin-bottom: 4px; }
+  .attached-file { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--grey-300); border-radius: 4px; font-size: 13px; margin-bottom: 6px; }
+  .attached-file i { color: var(--danger); font-size: 18px; }
+
+  /* Rendered Form 4A pages */
+  .form-page { width: var(--form-page-width); min-height: calc(var(--form-page-width) * 1.414); background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.18); margin: 0 auto 24px; padding: var(--form-page-padding); color: #0b0c0c; font-size: 13px; line-height: 1.45; position: relative; font-family: 'Inter', sans-serif; }
+  .form-page h1.f-title { font-size: 22px; line-height: 1.2; margin: 12px 0 18px; border: none; padding: 0; font-weight: 700; }
+  .form-page h2.f-section { font-size: 15px; background: #d0d0d0; padding: 6px 8px; margin: 18px 0 12px; border: none; font-weight: 600; }
+  .form-page h3 { font-size: 13px; margin: 12px 0 6px; font-weight: 600; }
+  .form-page p { margin: 0 0 8px; font-size: 12px; line-height: 1.5; }
+  .form-page .page-num { position: absolute; top: 14px; right: var(--form-page-padding); font-size: 11px; color: #555; }
+  .form-page .page-foot { position: absolute; bottom: 14px; left: var(--form-page-padding); right: var(--form-page-padding); font-size: 10px; color: #555; border-top: 1px solid #ddd; padding-top: 6px; }
+  .form-page .with-note { display: grid; grid-template-columns: 1fr 220px; gap: 18px; }
+  .form-page .note { background: var(--note-bg); color: var(--note-fg); padding: 8px 10px; font-size: 11px; line-height: 1.4; }
+  .form-page .field-line { border-bottom: 1px solid var(--form-border); min-height: 22px; padding: 2px 4px; margin-bottom: 12px; }
+  .form-page .field-line.short { width: 60%; }
+  .form-page .field-row { display: grid; grid-template-columns: max-content 1fr; gap: 8px; align-items: end; margin-bottom: 8px; }
+  .form-page .field-row .lbl { font-size: 11px; color: #555; padding-bottom: 4px; }
+  .form-page .dmy { display: inline-grid; grid-template-columns: 60px 60px 80px; gap: 6px; margin-top: 4px; }
+  .form-page .dmy .cell { border: 1px solid var(--form-border); padding: 6px 8px; text-align: center; font-size: 13px; min-height: 26px; }
+  .form-page .dmy .cell .l { display: block; font-size: 9px; color: #555; }
+  .form-page .currency-box { border: 1px solid var(--form-border); padding: 6px 8px; display: inline-block; min-width: 110px; margin-right: 8px; }
+  .form-page table.charges { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  .form-page table.charges th, .form-page table.charges td { border: 1px solid var(--form-border); padding: 6px 8px; }
+  .form-page table.charges th { background: #ececec; text-align: left; font-weight: 600; }
+  .form-page .sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; }
+  .form-page .sig-block { border: 1px solid var(--form-border); min-height: 60px; padding: 8px 10px; font-style: italic; color: #555; }
+  .form-page .sig-block.filled { color: #0b0c0c; font-style: normal; font-family: "Brush Script MT", "Lucida Handwriting", cursive; font-size: 22px; padding-top: 14px; }
+  .form-page .check { display: inline-block; width: 14px; height: 14px; border: 1px solid #111; margin-right: 6px; vertical-align: middle; text-align: center; line-height: 12px; }
+  .form-page .additional-sigs { margin-top: 12px; }
+  .form-page .additional-sigs .sig-row { border: 1px solid var(--form-border); padding: 8px 10px; margin-bottom: 8px; min-height: 50px; font-size: 12px; }
+  .form-page .placeholder { color: #b0b0b0; font-style: italic; }
+
+  @media print {
+    body { background: #fff; }
+    .topbar, .form-pane, .page-header, .demo-banner, .scenario-toggle { display: none !important; }
+    .layout { display: block; height: auto; }
+    .preview-pane { padding: 0; height: auto; overflow: visible; background: #fff; }
+    .form-page { box-shadow: none; margin: 0; page-break-after: always; width: 100%; min-height: auto; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">street<span class="dot">.</span></div>
+    <div class="breadcrumb">
+      <a @click="goToScreen('detail')">Lettings management</a>
+      <span class="sep">›</span>
+      <a @click="goToScreen('detail')">Rent reviews</a>
+      <span class="sep">›</span>
+      <a @click="goToScreen('detail')">Smith, 12 Example Street</a>
+      <template v-if="screen === 'generate'">
+        <span class="sep">›</span>
+        <span>Generate Form 4A</span>
+      </template>
+    </div>
+    <div class="scenario-toggle" v-if="screen === 'detail'">
+      <button :class="{ active: hasPermission }" @click="hasPermission = true">English (permission granted)</button>
+      <button :class="{ active: !hasPermission }" @click="hasPermission = false">Welsh / Scottish (no permission)</button>
+    </div>
+    <div class="user-pill">SW · Street Lettings Ltd</div>
+  </div>
+
+  <!-- ============== SCREEN 1: RENT REVIEW DETAIL ============== -->
+  <div v-if="screen === 'detail'" class="container-fluid">
+    <div class="page-title-row">
+      <h1>Rent Review</h1>
+      <span class="pill" :class="overallPill.cls">{{ overallPill.label }}</span>
+    </div>
+    <div class="page-sub">12 Example Street, Flat 4, Manchester · Smith Tenancy · Due 1 Aug 2026</div>
+
+    <div class="demo-banner">
+      <div class="body">
+        <strong>Prototype:</strong> click the <strong>Generate Form 4A</strong> button below to walk through the flow. Notice state: <strong>{{ noticeStateLabel }}</strong>.
+      </div>
+      <button @click="resetFlow">Reset prototype</button>
+    </div>
+
+    <div class="grid-8-4">
+      <!-- Left column -->
+      <div>
+        <!-- Suggestion -->
+        <div class="card">
+          <div class="card-head"><div class="title"><i class="far fa-circle-check" style="color: var(--success);"></i> Agent Suggestion</div></div>
+          <div class="card-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+              <div><div style="font-size: 11px; color: var(--grey-700);">Current rent</div><div style="font-size: 16px; font-weight: 600;">£1,200 pcm</div></div>
+              <div><div style="font-size: 11px; color: var(--grey-700);">Suggested rent</div><div style="font-size: 16px; font-weight: 600; color: var(--primary-dark);">£1,320 pcm</div></div>
+              <div><div style="font-size: 11px; color: var(--grey-700);">Increase</div><div style="font-size: 16px; font-weight: 600;">+10.0%</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact owner -->
+        <div class="card">
+          <div class="card-head">
+            <div class="title"><i class="far fa-circle-check" style="color: var(--success);"></i> Contact Owner</div>
+            <span class="pill pill-success">Sent 28 Apr 2026</span>
+          </div>
+          <div class="card-body"><div style="font-size: 13px;">Email sent to <strong>Mr Robert Jones</strong> proposing the new rent of £1,320 pcm.</div></div>
+        </div>
+
+        <!-- Owner decision -->
+        <div class="card">
+          <div class="card-head">
+            <div class="title"><i class="far fa-circle-check" style="color: var(--success);"></i> Owner Decision</div>
+            <span class="pill pill-success">Confirmed 30 Apr 2026</span>
+          </div>
+          <div class="card-body"><div style="font-size: 13px;">Mr Robert Jones agreed to <strong>increase rent to £1,320 pcm</strong> from 1 August 2026.</div></div>
+        </div>
+
+        <!-- Notice card (HIGHLIGHTED) -->
+        <div class="card" :class="{ highlighted: noticeState !== 'served' }">
+          <div class="card-head">
+            <div class="title">
+              <i class="far" :class="{
+                'fa-circle-ellipsis': noticeState !== 'served',
+                'fa-circle-check': noticeState === 'served'
+              }" :style="{ color: noticeState === 'served' ? 'var(--success)' : 'var(--info)' }"></i>
+              Notice
+              <span class="pill" :class="noticePill.cls">{{ noticePill.label }}</span>
+            </div>
+            <div class="actions">
+              <!-- State: none (no document) -->
+              <template v-if="noticeState === 'none'">
+                <button class="btn btn-outline-dark btn-sm">Edit</button>
+                <button class="btn btn-primary btn-sm">Generate Document</button>
+                <button v-if="hasPermission" class="btn btn-primary btn-sm" @click="goToScreen('generate')">
+                  Generate Form 4A
+                  <span class="label-tag">England</span>
+                </button>
+              </template>
+              <!-- State: generated, signed (existing flow takes over) -->
+              <template v-else-if="noticeState === 'generated' || noticeState === 'signed'">
+                <button class="btn btn-outline-dark btn-sm">Edit</button>
+                <button class="btn btn-primary btn-sm" :disabled="noticeState !== 'signed'" @click="openEmailModal" v-tooltip="noticeState !== 'signed' ? 'Available once signing is complete' : ''">
+                  <i class="fa-regular fa-envelope"></i> Serve By Email
+                </button>
+              </template>
+              <!-- State: served -->
+              <template v-else>
+                <button class="btn btn-outline-dark btn-sm">⋯ Serve Additional Notice</button>
+              </template>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <!-- State: none -->
+            <template v-if="noticeState === 'none'">
+              <div class="card-empty" v-if="!hasPermission">No document generated yet. Use "Generate Document" to choose a notice template.</div>
+              <div v-else class="alert alert-info" style="margin-bottom: 0;">
+                <span class="alert-title">Two ways to issue a notice for this rent review</span>
+                <strong>Generate Document</strong> opens the existing template picker. <strong>Generate Form 4A</strong> opens the new structured generator for the statutory section 13(2) notice. Form 4A is only shown to networks with the <code>generate_form_4a</code> permission.
+              </div>
+            </template>
+
+            <!-- State: generated or beyond - show document -->
+            <template v-if="noticeState !== 'none'">
+              <div class="doc-row">
+                <div>
+                  <div class="l">Generated Document</div>
+                  <a href="#" @click.prevent>
+                    <i class="far fa-file-pdf" style="color: var(--danger); margin-right: 6px;"></i>
+                    Form 4A - Smith Tenancy.pdf
+                  </a>
+                </div>
+                <div>
+                  <div class="l">Generated on {{ formatShortDate(documentGeneratedAt) }} by</div>
+                  <span>Sarah Williams</span>
+                </div>
+              </div>
+
+              <!-- Awaiting signature -->
+              <div class="awaiting-bar" v-if="noticeState === 'generated'">
+                <div class="icon"><i class="fa-solid fa-pen"></i></div>
+                <div style="flex:1;">
+                  <div><strong>Awaiting signature in Xodo Sign</strong></div>
+                  <div class="meta">Email sent to sarah.williams@street.co.uk · You'll sign as Landlord's Agent</div>
+                </div>
+                <button class="btn btn-outline-primary btn-sm" @click="simulateSigned">Simulate: I've signed</button>
+              </div>
+
+              <!-- Signed -->
+              <div class="signed-bar" v-if="noticeState === 'signed' || noticeState === 'served'">
+                <div class="icon"><i class="fa-solid fa-check"></i></div>
+                <div style="flex:1;">
+                  <div><strong>Signed by Sarah Williams</strong></div>
+                  <div class="meta">{{ formatTime(documentSignedAt) }} · Audit trail captured by Xodo Sign</div>
+                </div>
+              </div>
+
+              <!-- Served -->
+              <div class="served-row" v-if="noticeState === 'served'">
+                <div><div class="l">Serve Method</div><span>Email</span></div>
+                <div><div class="l">Date Served</div><span>{{ formatShortDate(documentServedAt) }}</span></div>
+                <div><div class="l">Served By</div><span>Sarah Williams</span></div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Outcome -->
+        <div class="card" style="opacity: 0.6;" v-if="noticeState !== 'served'">
+          <div class="card-head"><div class="title"><i class="far fa-circle" style="color: var(--grey-500);"></i> Outcome</div></div>
+          <div class="card-body"><div class="card-empty">Will appear once the notice is served.</div></div>
+        </div>
+        <div class="card" v-else>
+          <div class="card-head"><div class="title"><i class="far fa-circle-ellipsis" style="color: var(--info);"></i> Outcome</div><span class="pill pill-info">Awaiting tenant response</span></div>
+          <div class="card-body"><div style="font-size: 13px;">Tenants have until <strong>1 Aug 2026</strong> to either accept the new rent, agree changes in writing, or refer the proposed rent to the tribunal.</div></div>
+        </div>
+      </div>
+
+      <!-- Right sidebar -->
+      <div>
+        <div class="side-card">
+          <div class="side-card-head">Property</div>
+          <div class="side-card-body">
+            <div style="font-weight: 500; margin-bottom: 4px;">12 Example Street, Flat 4</div>
+            <div style="color: var(--grey-700); font-size: 12px;">Manchester, Greater Manchester, M1 1AA</div>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="side-card-head">Tenants</div>
+          <div class="side-card-body">
+            <div>Mr John Smith</div>
+            <div>Mrs Jane Smith</div>
+            <div style="font-size: 12px; color: var(--grey-700); margin-top: 4px;"><i class="far fa-envelope"></i> on file</div>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="side-card-head">Term</div>
+          <div class="side-card-body">
+            <div class="data-row"><div class="l">Started</div><div class="v">15 Apr 2024</div></div>
+            <div class="data-row"><div class="l">Type</div><div class="v">Periodic (post-RRA)</div></div>
+            <div class="data-row"><div class="l">Last increase</div><div class="v">None recorded</div></div>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="side-card-head">Rent</div>
+          <div class="side-card-body">
+            <div class="data-row"><div class="l">Current</div><div class="v">£1,200 pcm</div></div>
+            <div class="data-row"><div class="l">Frequency</div><div class="v">Per month</div></div>
+            <div class="data-row"><div class="l">Next due</div><div class="v">15 May 2026</div></div>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="side-card-head">Landlord</div>
+          <div class="side-card-body">
+            <div style="font-weight: 500; margin-bottom: 4px;">Mr Robert Jones</div>
+            <div style="font-size: 12px; color: var(--grey-700);">5 Landlord Lane, Manchester</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== SCREEN 2: FORM 4A GENERATOR ============== -->
+  <div v-if="screen === 'generate'" class="layout">
+    <div class="form-pane">
+      <div class="page-header">
+        <h1>Generate Form 4A</h1>
+        <div class="sub">Section 13(2) notice proposing a new rent · <span class="pill pill-primary">England · Assured tenancies only</span></div>
+        <div class="actions">
+          <button class="btn btn-outline-dark btn-sm" @click="goToScreen('detail')"><i class="fa-solid fa-arrow-left"></i> Cancel</button>
+          <button class="btn btn-primary btn-sm" @click="generateDocument">Generate document</button>
+          <button class="btn btn-outline-dark btn-sm" onclick="window.print()">Preview / save as PDF</button>
+        </div>
+      </div>
+
+      <div class="form-pane-inner">
+        <div class="demo-banner">
+          <div class="body">
+            <strong>Prototype:</strong> Edit any field and watch the form re-render on the right. <strong>Generate document</strong> creates the PDF and returns to the rent review for the normal sign + serve flow.
+          </div>
+        </div>
+
+        <div v-if="warnings.length" class="alert alert-warning">
+          <span class="alert-title">Statutory warnings</span>
+          <ul><li v-for="w in warnings" :key="w">{{ w }}</li></ul>
+        </div>
+
+        <!-- Section 1 -->
+        <div class="section">
+          <div class="section-head">1. Tenant details</div>
+          <div class="section-body">
+            <div class="section-subhead">1.1 Tenant name(s)</div>
+            <div class="field-hint" style="margin-top:-2px; margin-bottom: 8px;">For joint tenancies, include each tenant's name.</div>
+            <div v-for="(name, i) in tenantNames" :key="i" style="display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-bottom: 6px;">
+              <input class="form-control" v-model="tenantNames[i]" :placeholder="'Tenant ' + (i+1) + ' full name'" />
+              <button class="btn btn-outline-danger btn-sm" @click="tenantNames.splice(i,1)" v-if="tenantNames.length > 1">Remove</button>
+            </div>
+            <button class="btn btn-outline-primary btn-sm" @click="tenantNames.push('')">+ Add joint tenant</button>
+
+            <div class="section-subhead" style="margin-top: 16px;">1.2 Address of premises</div>
+            <label class="field"><input class="form-control" v-model="premises.line1" placeholder="First line" /></label>
+            <label class="field"><input class="form-control" v-model="premises.line2" placeholder="Second line" /></label>
+            <div class="row-2">
+              <label class="field"><input class="form-control" v-model="premises.town" placeholder="Town" /></label>
+              <label class="field"><input class="form-control" v-model="premises.county" placeholder="County (optional)" /></label>
+            </div>
+            <label class="field row-narrow"><input class="form-control" v-model="premises.postcode" placeholder="Postcode" /></label>
+          </div>
+        </div>
+
+        <!-- Section 2 -->
+        <div class="section">
+          <div class="section-head">2. Landlord details</div>
+          <div class="section-body">
+            <label class="field"><span class="field-label">2.1 Name</span><input class="form-control" v-model="landlord.name" /></label>
+            <div class="section-subhead">2.2 Contact address</div>
+            <label class="field"><input class="form-control" v-model="landlord.line1" placeholder="First line" /></label>
+            <label class="field"><input class="form-control" v-model="landlord.line2" placeholder="Second line" /></label>
+            <div class="row-2">
+              <label class="field"><input class="form-control" v-model="landlord.town" placeholder="Town" /></label>
+              <label class="field"><input class="form-control" v-model="landlord.county" placeholder="County (optional)" /></label>
+            </div>
+            <label class="field row-narrow"><input class="form-control" v-model="landlord.postcode" placeholder="Postcode" /></label>
+            <div class="section-subhead">2.3 Contact details</div>
+            <div class="row-2">
+              <label class="field"><input class="form-control" v-model="landlord.phone" placeholder="Phone" /></label>
+              <label class="field"><input class="form-control" v-model="landlord.email" placeholder="Email" /></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3 -->
+        <div class="section">
+          <div class="section-head">3. Agent details (if applicable)</div>
+          <div class="section-body">
+            <label class="field"><span class="field-label">3.1 Name</span><input class="form-control" v-model="agent.name" /></label>
+            <div class="section-subhead">3.2 Contact address</div>
+            <label class="field"><input class="form-control" v-model="agent.line1" placeholder="First line" /></label>
+            <label class="field"><input class="form-control" v-model="agent.line2" placeholder="Second line" /></label>
+            <div class="row-2">
+              <label class="field"><input class="form-control" v-model="agent.town" placeholder="Town" /></label>
+              <label class="field"><input class="form-control" v-model="agent.county" placeholder="County (optional)" /></label>
+            </div>
+            <label class="field row-narrow"><input class="form-control" v-model="agent.postcode" placeholder="Postcode" /></label>
+            <div class="section-subhead">3.3 Contact details</div>
+            <div class="row-2">
+              <label class="field"><input class="form-control" v-model="agent.phone" placeholder="Phone" /></label>
+              <label class="field"><input class="form-control" v-model="agent.email" placeholder="Email" /></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4 -->
+        <div class="section">
+          <div class="section-head">4. The rent</div>
+          <div class="section-body">
+            <div class="section-subhead">4.1 Current rent</div>
+            <div class="row-2">
+              <label class="field"><span class="field-label">Amount (£)</span><input class="form-control" type="number" step="0.01" v-model.number="currentRent.amount" /></label>
+              <label class="field"><span class="field-label">Frequency</span>
+                <select class="form-control" v-model="currentRent.frequency"><option>per week</option><option>per fortnight</option><option>per four weeks</option><option>per month</option></select>
+              </label>
+            </div>
+            <label class="field"><span class="field-label">4.2 Tenancy started on</span><input class="form-control" type="date" v-model="tenancyStartDate" style="width: 50%;" /></label>
+            <label class="field"><span class="field-label">4.3 Most recent rent increase</span><span class="field-hint" style="margin-top:0; margin-bottom: 4px; display: block;">Leave blank if no increase since the start.</span><input class="form-control" type="date" v-model="lastRentIncreaseDate" style="width: 50%;" /></label>
+            <label class="field"><span class="field-label">4.4 First rent increase after 11 February 2003</span><span class="field-hint" style="margin-top:0; margin-bottom: 4px; display: block;">Leave blank if none.</span><input class="form-control" type="date" v-model="firstIncreaseAfterFeb2003Date" style="width: 50%;" /></label>
+            <div class="section-subhead">4.5 Proposed new rent</div>
+            <div class="row-2">
+              <label class="field"><span class="field-label">Amount (£)</span><input class="form-control" type="number" step="0.01" v-model.number="proposedRent.amount" /></label>
+              <label class="field"><span class="field-label">Frequency</span>
+                <select class="form-control" v-model="proposedRent.frequency"><option>per week</option><option>per fortnight</option><option>per four weeks</option><option>per month</option></select>
+              </label>
+            </div>
+            <label class="field"><span class="field-label">4.6 The new rent will start on</span><span class="field-hint" style="margin-top:0; margin-bottom: 4px; display: block;">At least 2 months from today.</span><input class="form-control" type="date" v-model="newRentStartDate" style="width: 50%;" /></label>
+            <div class="section-subhead">4.7 Charges included in rent</div>
+            <div class="field-hint" style="margin-top:-2px; margin-bottom: 10px;">Enter "nil" or amount per tenancy period.</div>
+            <div class="charges-grid">
+              <div class="head">Charge</div><div class="head">Existing (£)</div><div class="head">Proposed (£)</div>
+              <div>Council tax</div><input class="form-control" v-model="charges.councilTax.existing" placeholder="nil"/><input class="form-control" v-model="charges.councilTax.proposed" placeholder="nil"/>
+              <div>Water</div><input class="form-control" v-model="charges.water.existing" placeholder="nil"/><input class="form-control" v-model="charges.water.proposed" placeholder="nil"/>
+              <div>Electricity / gas / fuel</div><input class="form-control" v-model="charges.fuel.existing" placeholder="nil"/><input class="form-control" v-model="charges.fuel.proposed" placeholder="nil"/>
+              <div>Communication services</div><input class="form-control" v-model="charges.comms.existing" placeholder="nil"/><input class="form-control" v-model="charges.comms.proposed" placeholder="nil"/>
+              <div>Fixed service charges</div><input class="form-control" v-model="charges.serviceCharge.existing" placeholder="nil"/><input class="form-control" v-model="charges.serviceCharge.proposed" placeholder="nil"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5 read-only note -->
+        <div class="section">
+          <div class="section-head">5. Signatures</div>
+          <div class="section-body">
+            <div class="alert alert-info" style="margin-bottom: 0;">
+              <span class="alert-title">Signing happens after this step</span>
+              When you click <strong>Generate document</strong>, Street creates the Form 4A PDF and returns to the rent review. From there, the existing eSign flow takes over: you'll sign in Xodo Sign as Landlord's Agent, then use <strong>Serve By Email</strong> to send the signed PDF to the tenant(s).
+              <br/><br/>
+              <em>Joint landlords signing personally is not supported in v1 - you sign on behalf of all landlords.</em>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right preview pane: rendered Form 4A -->
+    <div class="preview-pane">
+      <div class="form-page">
+        <div class="page-num">Page 1</div>
+        <div style="font-size: 11px; color: #555; margin-bottom: 12px;">Form 4A</div>
+        <h1 class="f-title">Landlord's notice proposing a new rent for assured tenancies in the private rented sector</h1>
+        <div style="font-size: 11px; color: #555; margin-bottom: 18px;">Housing Act 1988 section 13(2), as amended</div>
+        <div class="with-note">
+          <div>
+            <p>This notice tells you that your landlord is proposing a new rent.</p>
+            <p>For use in the private rented sector in England only.</p>
+            <p><strong>This notice must be served on the tenant(s) at least two months before the new rent can start.</strong></p>
+            <h3 style="margin-top: 18px;">Information for the tenant</h3>
+            <p>This notice is given by your landlord to propose that you pay an increased rent from the date in question 4.6.</p>
+            <p>If you disagree with the proposed rent or have any questions about this notice you should discuss it with your landlord and/or seek advice. To challenge the proposed rent you must take action before the date given in question 4.6.</p>
+          </div>
+          <div class="note">
+            <strong>Note to landlord</strong><br/>
+            You need to be able to evidence that you served the notice on your tenant.
+          </div>
+        </div>
+        <div class="page-foot">Form 4A - Landlord's notice proposing a new rent (05.26)  © Crown copyright 2026</div>
+      </div>
+
+      <div class="form-page">
+        <div class="page-num">Page 2</div>
+        <h2 class="f-section">1. The tenant(s) details</h2>
+        <div class="with-note">
+          <div>
+            <h3>1.1 Name(s) of tenant(s)</h3>
+            <div v-for="(t, i) in tenantNames" :key="i" class="field-line">{{ t }}</div>
+            <h3 style="margin-top: 16px;">1.2 Address of premises</h3>
+            <div class="field-row"><div class="lbl">First line</div><div class="field-line">{{ premises.line1 }}</div></div>
+            <div class="field-row"><div class="lbl">Second line</div><div class="field-line">{{ premises.line2 }}</div></div>
+            <div class="field-row"><div class="lbl">Town / city</div><div class="field-line">{{ premises.town }}</div></div>
+            <div class="field-row"><div class="lbl">Postcode</div><div class="field-line short">{{ premises.postcode }}</div></div>
+          </div>
+          <div class="note"><strong>Note 1.1</strong><br/>If it is a joint tenancy, provide the names of each of the tenants.</div>
+        </div>
+        <h2 class="f-section">2. Details of the landlord</h2>
+        <div class="with-note">
+          <div>
+            <h3>2.1 Name</h3>
+            <div class="field-line">{{ landlord.name }}</div>
+            <h3 style="margin-top: 12px;">2.2 Contact address</h3>
+            <div class="field-row"><div class="lbl">First line</div><div class="field-line">{{ landlord.line1 }}</div></div>
+            <div class="field-row"><div class="lbl">Town / city</div><div class="field-line">{{ landlord.town }}</div></div>
+            <div class="field-row"><div class="lbl">Postcode</div><div class="field-line short">{{ landlord.postcode }}</div></div>
+          </div>
+          <div class="note"><strong>Note 2.1</strong><br/>It is important that your tenant(s) can contact someone about this proposed rent increase.</div>
+        </div>
+        <div class="page-foot">Form 4A - Landlord's notice proposing a new rent (05.26)</div>
+      </div>
+
+      <div class="form-page">
+        <div class="page-num">Page 4</div>
+        <h2 class="f-section">4. The rent</h2>
+        <div class="with-note">
+          <div>
+            <h3>4.1 Current rent</h3>
+            <div class="currency-box">£ {{ formatMoney(currentRent.amount) }}</div><span style="font-size:12px;">{{ currentRent.frequency }}</span>
+            <h3 style="margin-top: 14px;">4.2 The tenancy started on</h3>
+            <div class="dmy"><div class="cell">{{ dmy(tenancyStartDate, 'd') }}<span class="l">Day</span></div><div class="cell">{{ dmy(tenancyStartDate, 'm') }}<span class="l">Month</span></div><div class="cell">{{ dmy(tenancyStartDate, 'y') }}<span class="l">Year</span></div></div>
+            <h3 style="margin-top: 14px;">4.5 The landlord is proposing a new rent of</h3>
+            <div class="currency-box">£ {{ formatMoney(proposedRent.amount) }}</div><span style="font-size:12px;">{{ proposedRent.frequency }}</span>
+            <h3 style="margin-top: 14px;">4.6 The new rent will start on</h3>
+            <div class="dmy"><div class="cell">{{ dmy(newRentStartDate, 'd') }}<span class="l">Day</span></div><div class="cell">{{ dmy(newRentStartDate, 'm') }}<span class="l">Month</span></div><div class="cell">{{ dmy(newRentStartDate, 'y') }}<span class="l">Year</span></div></div>
+            <h3 style="margin-top: 14px;">4.7 Charges included in rent</h3>
+            <table class="charges">
+              <thead><tr><th>Charges</th><th>Existing</th><th>Proposed</th></tr></thead>
+              <tbody>
+                <tr><td>Council tax</td><td>£ {{ chargeFmt(charges.councilTax.existing) }}</td><td>£ {{ chargeFmt(charges.councilTax.proposed) }}</td></tr>
+                <tr><td>Water</td><td>£ {{ chargeFmt(charges.water.existing) }}</td><td>£ {{ chargeFmt(charges.water.proposed) }}</td></tr>
+                <tr><td>Fuel</td><td>£ {{ chargeFmt(charges.fuel.existing) }}</td><td>£ {{ chargeFmt(charges.fuel.proposed) }}</td></tr>
+                <tr><td>Comms</td><td>£ {{ chargeFmt(charges.comms.existing) }}</td><td>£ {{ chargeFmt(charges.comms.proposed) }}</td></tr>
+                <tr><td>Service charges</td><td>£ {{ chargeFmt(charges.serviceCharge.existing) }}</td><td>£ {{ chargeFmt(charges.serviceCharge.proposed) }}</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note"><strong>Note 4.6</strong><br/>Rules apply on how soon this date can be. See Note A.<br/><br/><strong>Note 4.7</strong><br/>Don't include variable service charges. See Note B.</div>
+        </div>
+        <div class="page-foot">Form 4A - Landlord's notice proposing a new rent (05.26)</div>
+      </div>
+
+      <div class="form-page">
+        <div class="page-num">Page 5</div>
+        <h2 class="f-section">5. Signed</h2>
+        <div class="with-note">
+          <div>
+            <div class="sig-grid">
+              <div>
+                <div class="sig-block">[ Signed in Xodo Sign after generation ]</div>
+                <div style="font-size: 11px; margin-top: 4px;">
+                  <span class="check"></span> Landlord
+                  &nbsp;
+                  <span class="check">✓</span> Landlord's agent
+                </div>
+              </div>
+              <div>
+                <div class="lbl" style="font-size: 11px; color: #555;">Print name</div>
+                <div class="field-line">Sarah Williams</div>
+                <div class="lbl" style="font-size: 11px; color: #555; margin-top: 6px;">Date</div>
+                <div class="dmy"><div class="cell"><span class="l">Day</span></div><div class="cell"><span class="l">Month</span></div><div class="cell"><span class="l">Year</span></div></div>
+              </div>
+            </div>
+            <h3 style="margin-top: 22px;">Additional signatures for joint landlords</h3>
+            <div class="additional-sigs">
+              <div class="sig-row" v-for="i in 3" :key="i">
+                <strong>{{ i }}.</strong>
+                <span class="placeholder">Signature, full name, address, and capacity of signatory (landlord).</span>
+              </div>
+            </div>
+          </div>
+          <div class="note"><strong>Note to landlord</strong><br/>The agent will sign as Landlord's Agent on behalf of the landlord(s). Joint-landlord blocks left blank in v1.</div>
+        </div>
+        <div class="page-foot">Form 4A - Landlord's notice proposing a new rent (05.26)</div>
+      </div>
+
+      <div class="form-page" style="text-align: center; padding-top: 200px; color: var(--grey-600); font-style: italic;">
+        Pages 6-9 (statutory tenant guidance, Notes A & B, extra sheets) reproduce the gov.uk PDF verbatim.
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== EMAIL MODAL (overlays detail page) ============== -->
+  <div v-if="showEmailModal" class="modal-overlay" @click.self="showEmailModal = false">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Contact Tenants</h2>
+        <button class="close" @click="showEmailModal = false"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info" style="margin-bottom: 16px;">
+          This is the existing <strong>NotificationSenderModal</strong>, reused for serving Form 4A. Composes an email to the tenant(s) with the signed PDF attached.
+        </div>
+        <div class="field">
+          <span class="field-label">To</span>
+          <div>
+            <span class="recipient-chip">Mr John Smith &lt;john.smith@example.com&gt;</span>
+            <span class="recipient-chip">Mrs Jane Smith &lt;jane.smith@example.com&gt;</span>
+          </div>
+        </div>
+        <label class="field">
+          <span class="field-label">Subject</span>
+          <input class="form-control" v-model="emailDraft.subject" />
+        </label>
+        <label class="field">
+          <span class="field-label">Body</span>
+          <textarea class="form-control" v-model="emailDraft.body" rows="6"></textarea>
+        </label>
+        <div class="field">
+          <span class="field-label">Attached</span>
+          <div class="attached-file">
+            <i class="far fa-file-pdf"></i>
+            <div style="flex:1;">
+              <div style="font-weight: 500;">Form 4A - Smith Tenancy.pdf</div>
+              <div style="font-size: 11px; color: var(--grey-700);">Signed by Sarah Williams · {{ formatTime(documentSignedAt) }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline-dark" @click="showEmailModal = false">Cancel</button>
+        <button class="btn btn-primary" @click="sendEmail"><i class="fa-regular fa-paper-plane"></i> Send</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const { createApp } = Vue;
+
+createApp({
+  data() {
+    return {
+      screen: 'detail',
+      hasPermission: true,
+      noticeState: 'none',  // 'none' | 'generated' | 'signed' | 'served'
+      documentGeneratedAt: null,
+      documentSignedAt: null,
+      documentServedAt: null,
+      showEmailModal: false,
+      emailDraft: {
+        subject: 'Rent Review for 12 Example Street',
+        body: 'Dear Mr Smith and Mrs Smith,\n\nPlease find attached a Form 4A notice proposing a new rent for your tenancy at 12 Example Street, Flat 4. The new rent of £1,320 per month will take effect from 1 August 2026.\n\nIf you have any questions, please contact me.\n\nKind regards,\nSarah Williams\nStreet Lettings Ltd'
+      },
+      tenantNames: ['Mr John Smith', 'Mrs Jane Smith'],
+      premises: { line1: '12 Example Street', line2: 'Flat 4', town: 'Manchester', county: 'Greater Manchester', postcode: 'M1 1AA' },
+      landlord: { name: 'Mr Robert Jones', line1: '5 Landlord Lane', line2: '', town: 'Manchester', county: '', postcode: 'M2 2BB', phone: '0161 234 5678', email: 'robert@example.com' },
+      agent: { name: 'Street Lettings Ltd', line1: 'Suite 1, Branch House', line2: '14 Oxford Road', town: 'Manchester', county: '', postcode: 'M3 3CC', phone: '0161 987 6543', email: 'lettings@street.co.uk' },
+      currentRent: { amount: 1200, frequency: 'per month' },
+      tenancyStartDate: '2024-04-15',
+      lastRentIncreaseDate: '',
+      firstIncreaseAfterFeb2003Date: '',
+      proposedRent: { amount: 1320, frequency: 'per month' },
+      newRentStartDate: '2026-08-01',
+      charges: {
+        councilTax: { existing: '', proposed: '' },
+        water: { existing: '20.00', proposed: '22.00' },
+        fuel: { existing: '', proposed: '' },
+        comms: { existing: '', proposed: '' },
+        serviceCharge: { existing: '50.00', proposed: '55.00' }
+      }
+    };
+  },
+  computed: {
+    warnings() {
+      const out = [];
+      if (this.newRentStartDate) {
+        const newDate = new Date(this.newRentStartDate);
+        const today = new Date();
+        const diffDays = Math.round((newDate - today) / 86400000);
+        if (diffDays < 60) out.push(`The new rent date is less than two months from today. Note A2 requires at least two months' notice.`);
+        if (this.tenancyStartDate && !this.lastRentIncreaseDate) {
+          const start = new Date(this.tenancyStartDate);
+          const weeks = Math.round((newDate - start) / (86400000 * 7));
+          if (weeks < 52) out.push(`Only ${weeks} weeks after the tenancy start. Note A3: first increase must be at least 52 weeks.`);
+        }
+      }
+      return out;
+    },
+    overallPill() {
+      switch (this.noticeState) {
+        case 'served': return { cls: 'pill-success', label: 'Notice served' };
+        case 'signed': return { cls: 'pill-info', label: 'Signed - ready to serve' };
+        case 'generated': return { cls: 'pill-warning', label: 'Awaiting signature' };
+        default: return { cls: 'pill-info', label: 'Notice not served' };
+      }
+    },
+    noticePill() {
+      switch (this.noticeState) {
+        case 'served': return { cls: 'pill-success', label: 'Served' };
+        case 'signed': return { cls: 'pill-info', label: 'Signed' };
+        case 'generated': return { cls: 'pill-warning', label: 'Awaiting signature' };
+        default: return { cls: 'pill-info', label: 'Not served' };
+      }
+    },
+    noticeStateLabel() {
+      switch (this.noticeState) {
+        case 'none': return 'No notice generated yet';
+        case 'generated': return 'Form 4A generated, awaiting signature';
+        case 'signed': return 'Form 4A signed, ready to email tenant';
+        case 'served': return 'Form 4A emailed to tenants';
+      }
+      return '';
+    }
+  },
+  methods: {
+    goToScreen(s) {
+      this.screen = s;
+      window.scrollTo(0, 0);
+    },
+    generateDocument() {
+      this.documentGeneratedAt = new Date();
+      this.noticeState = 'generated';
+      this.goToScreen('detail');
+    },
+    simulateSigned() {
+      this.documentSignedAt = new Date();
+      this.noticeState = 'signed';
+    },
+    openEmailModal() {
+      if (this.noticeState !== 'signed') return;
+      this.showEmailModal = true;
+    },
+    sendEmail() {
+      this.documentServedAt = new Date();
+      this.noticeState = 'served';
+      this.showEmailModal = false;
+    },
+    resetFlow() {
+      this.noticeState = 'none';
+      this.documentGeneratedAt = null;
+      this.documentSignedAt = null;
+      this.documentServedAt = null;
+      this.showEmailModal = false;
+    },
+    formatTime(d) {
+      if (!d) return '';
+      return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    },
+    formatShortDate(d) {
+      if (!d) return '';
+      return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' });
+    },
+    formatMoney(n) {
+      if (n == null || n === '') return '';
+      return Number(n).toFixed(2);
+    },
+    chargeFmt(v) {
+      if (v === '' || v == null) return 'nil';
+      const n = parseFloat(v);
+      if (isNaN(n)) return v;
+      return n.toFixed(2);
+    },
+    dmy(dateStr, part) {
+      if (!dateStr) return '';
+      const d = dateStr instanceof Date ? dateStr : new Date(dateStr);
+      if (isNaN(d)) return '';
+      if (part === 'd') return String(d.getDate()).padStart(2, '0');
+      if (part === 'm') return String(d.getMonth() + 1).padStart(2, '0');
+      if (part === 'y') return String(d.getFullYear());
+      return '';
+    }
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
